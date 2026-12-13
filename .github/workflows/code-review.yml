@@ -4,8 +4,15 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   issue_comment:
     types: [created]
+  # Every workflow that runs on `pull_request` and produces a check the merge
+  # gate waits on must be listed here, BY ITS `name:` (not filename or job id):
+  # `test.yml` (`name: Test`) and `security-scan.yml` (`name: Security scan`),
+  # neither has a `paths:` filter. If one finishes after the others and is not
+  # listed, merge-attempt logs "not merging yet — still running: <check>" and
+  # nothing re-triggers it, so a green PR sits unmerged. Rename a workflow or
+  # add a new PR-triggered one => update this list.
   workflow_run:
-    workflows: [Test]
+    workflows: [Test, Security scan]
     types: [completed]
 concurrency:
   group: code-review-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_branch }}
